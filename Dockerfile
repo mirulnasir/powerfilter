@@ -13,7 +13,7 @@ COPY sentry.edge.config.ts .
 COPY sentry.server.config.ts .
 COPY postcss.config.mjs .
 
-RUN pnpm run build
+RUN pnpm  build
 
 
 FROM base AS runner

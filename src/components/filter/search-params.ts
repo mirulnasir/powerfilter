@@ -291,10 +291,8 @@ export class FilterSearchParams {
   };
 }
 
-// Create a singleton instance for convenient usage
 export const filterSearchParams = new FilterSearchParams();
 
-// Export individual methods with proper binding for backward compatibility
 export const filterToString = filterSearchParams.filterToString;
 export const filtersToStrings = filterSearchParams.filtersToStrings;
 export const stringToFilter = filterSearchParams.stringToFilter;

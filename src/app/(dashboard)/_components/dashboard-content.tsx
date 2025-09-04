@@ -3,6 +3,7 @@
 import { initialProductsOptions } from "@/app/services/products/getProducts";
 
 import { InternalQuerySort } from "@/app/types/query-engine/common";
+import { AppErrorBoundary } from "@/components/error-boundary";
 import { InlineFilter } from "@/components/filter";
 import {
   filtersFromSearchParams,
@@ -19,6 +20,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { DataTable } from "./table";
 import { columns } from "./table/columns";
 import { DataTablePagination } from "./table/data-table-pagination";
+import { TableErrorFallback } from "./table/table-error-fallback";
 
 interface DashboardContentProps {
   filterString: string | string[];
@@ -104,7 +106,6 @@ export function DashboardContent({ filterString }: DashboardContentProps) {
     router.push(`?${newSearchParams.toString()}`);
   };
 
-  // Calculate current page from pagination data
   const currentPage =
     Math.floor(
       (productsData?.pagination.offset ?? 0) / currentPagination.limit,
@@ -113,28 +114,39 @@ export function DashboardContent({ filterString }: DashboardContentProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="grow-0 shrink-0 flex gap-2 justify-between items-center py-4 px-2">
-        <InlineFilter
-          filters={filterRules}
-          onFilterChange={handleFilterChange}
-        />
+        <AppErrorBoundary>
+          <InlineFilter
+            filters={filterRules}
+            onFilterChange={handleFilterChange}
+          />
+        </AppErrorBoundary>
       </div>
       <div className="h-full flex flex-col min-w-0 box-border overflow-hidden">
-        <DataTable
-          columns={columns as ColumnDef<unknown>[]}
-          data={productsData?.data ?? []}
-          sort={currentSort}
-          onSortChange={handleSortChange}
-          isLoading={isLoading}
-        />
+        <AppErrorBoundary
+          fallback={TableErrorFallback}
+          onReset={() => {
+            window.location.reload();
+          }}
+        >
+          <DataTable
+            columns={columns as ColumnDef<unknown>[]}
+            data={productsData?.data ?? []}
+            sort={currentSort}
+            onSortChange={handleSortChange}
+            isLoading={isLoading}
+          />
+        </AppErrorBoundary>
       </div>
       <div className="grow-0 shrink-0 py-4 border-t">
-        <DataTablePagination
-          totalResults={productsData?.total ?? 0}
-          pageSize={currentPagination.limit}
-          currentPage={currentPage}
-          onPageSizeChange={handlePageSizeChange}
-          onPageChange={handlePageChange}
-        />
+        <AppErrorBoundary>
+          <DataTablePagination
+            totalResults={productsData?.total ?? 0}
+            pageSize={currentPagination.limit}
+            currentPage={currentPage}
+            onPageSizeChange={handlePageSizeChange}
+            onPageChange={handlePageChange}
+          />
+        </AppErrorBoundary>
       </div>
     </div>
   );

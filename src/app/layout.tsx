@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AnalyticsProviderWrapper } from "@/lib/analytics/provider";
+import { AppErrorBoundary } from "@/components/error-boundary";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,9 +30,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ReactQueryClientProvider>
-          <AnalyticsProviderWrapper>{children}</AnalyticsProviderWrapper>
-        </ReactQueryClientProvider>
+        <AppErrorBoundary>
+          <ReactQueryClientProvider>
+            <AnalyticsProviderWrapper>{children}</AnalyticsProviderWrapper>
+          </ReactQueryClientProvider>
+        </AppErrorBoundary>
       </body>
     </html>
   );
